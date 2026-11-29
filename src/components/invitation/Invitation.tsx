@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, MotionConfig, useScroll, useSpring } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { markOpened } from "@/lib/actions";
+import { weddingDateParts } from "@/lib/format";
 import type { InvitationData } from "@/lib/types";
 import { Sprig } from "./botanical";
 import { Countdown } from "./Countdown";
@@ -15,14 +16,9 @@ import { WriteIn } from "./motion";
 import { PhotoWall } from "./PhotoWall";
 import { Rsvp } from "./Rsvp";
 
-function formatDate(iso: string) {
-  const d = new Date(iso);
-  const weekday = d.toLocaleDateString("es", { weekday: "long" });
-  const day = d.toLocaleDateString("es", { day: "numeric" });
-  const month = d.toLocaleDateString("es", { month: "long" });
-  const year = d.toLocaleDateString("es", { year: "numeric" });
-  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-  return { long: `${cap(weekday)} ${day} · ${cap(month)} · ${year}`, short: `${day} · ${cap(month)} · ${year}` };
+function formatDate(iso: string, offset?: string) {
+  const p = weddingDateParts(iso, offset);
+  return { long: `${p.weekday} ${p.day} · ${p.month} · ${p.year}`, short: `${p.day} · ${p.month} · ${p.year}` };
 }
 
 function ScrollProgress() {
@@ -36,7 +32,7 @@ export function Invitation({ data }: { data: InvitationData }) {
   const [opened, setOpened] = useState(false);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
-  const dates = formatDate(event.startsAt);
+  const dates = formatDate(event.startsAt, event.content.utcOffset);
 
   useEffect(() => {
     if (!data.demo) markOpened({ slug: event.slug, token: guest.token });

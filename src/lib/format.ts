@@ -29,8 +29,41 @@ export function normalizePhone(phone: string | null | undefined, countryCode?: s
 export const DEFAULT_WHATSAPP_MESSAGE =
   "¡Hola {invitado}! {novios} te invitan a su boda el {fecha}. Abre tu invitación personalizada aquí: {link}";
 
-export function weddingDateLabel(iso: string) {
-  return new Date(iso).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+/**
+ * Partes de la fecha en la zona horaria DEL LUGAR de la boda (desfase "-06:00"),
+ * no en la del servidor ni la del navegador: así todos ven el mismo día y la
+ * misma fecha sale en el servidor y en el cliente (sin desajustes de hidratación).
+ */
+export function weddingDateParts(iso: string, offset = "-06:00") {
+  const m = /^([+-])(\d{2}):(\d{2})$/.exec(offset);
+  const mins = m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : -360;
+  const d = new Date(new Date(iso).getTime() + mins * 60000);
+  const opts = { timeZone: "UTC" } as const;
+  const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+  return {
+    weekday: cap(d.toLocaleDateString("es", { ...opts, weekday: "long" })),
+    day: d.getUTCDate(),
+    month: cap(d.toLocaleDateString("es", { ...opts, month: "long" })),
+    year: d.getUTCFullYear(),
+  };
+}
+
+export function weddingDateLabel(iso: string, offset?: string) {
+  const p = weddingDateParts(iso, offset);
+  return `${p.day} de ${p.month.toLowerCase()} de ${p.year}`;
+}
+
+/** Título y descripción de la vista previa del enlace (WhatsApp, Facebook…). */
+export function invitationMeta(
+  event: { partner1: string; partner2: string; startsAt: string; content: { utcOffset?: string } },
+  guestName: string,
+) {
+  const couple = `${event.partner1} & ${event.partner2}`;
+  return {
+    couple,
+    title: `Invitación para ${guestName} · Boda de ${couple}`,
+    description: `${couple} te invitan a celebrar su boda el ${weddingDateLabel(event.startsAt, event.content.utcOffset)}. Abre tu invitación y confirma tu asistencia.`,
+  };
 }
 
 export function fillTemplate(template: string, vars: Record<string, string>) {

@@ -70,8 +70,17 @@ El servidor verifica la sesión y el rol en cada página y en cada acción, no s
 
 **Fotos y plan gratuito:** cada foto se convierte a WebP de máximo 1600 px y ~400 KB en el celular antes de subirse. 200 invitados × 10 fotos ≈ 0.8 GB, dentro de 1 GB de Supabase Free. Para bodas más grandes, baja `max_photos_per_guest` en la tabla `events`.
 
+## Vista previa en WhatsApp
+
+Cada enlace muestra al compartirse una tarjeta con imagen personalizada (nombre del invitado, novios y fecha, en el estilo Jardín), además de título y descripción propios.
+
+- Imagen: [`src/app/[evento]/[token]/opengraph-image.tsx`](src/app/[evento]/[token]/opengraph-image.tsx), 1200×630 PNG (~80 KB). Fuentes en `assets/fonts/` (licencia OFL).
+- Título y descripción: `generateMetadata` en la página de la invitación. Next.js entrega los metadatos completos a WhatsApp, Facebook, Telegram y otros bots.
+- En el panel, el botón **Vista previa** simula el mensaje de WhatsApp para cualquier invitado.
+- **Configura `NEXT_PUBLIC_SITE_URL`** con tu dominio público: WhatsApp necesita la URL absoluta de la imagen. En `localhost` la vista previa no aparece en WhatsApp real.
+- WhatsApp guarda la vista previa en caché la primera vez que alguien comparte un enlace; si cambias la boda después, los enlaces ya compartidos pueden seguir mostrando la imagen anterior.
+
 ## Próximas fases
 
-- Vista previa al compartir con el nombre del invitado (imagen Open Graph)
-- Despliegue en Cloudflare y tarea programada para que Supabase no pause el proyecto
+- Despliegue en Cloudflare y tarea programada para que Supabase no pause el proyecto (verificar ahí la lectura de `assets/fonts` de la imagen de vista previa)
 - Check-in con escáner de QR el día del evento

@@ -1,0 +1,8 @@
+Fuentes usadas para generar la imagen de vista previa (Open Graph) de cada invitación.
+Copiadas de los paquetes @fontsource (subconjunto latino, formato WOFF, que acepta next/og).
+
+- Great Vibes — Robert Leuschke — SIL Open Font License 1.1
+- Cormorant Garamond — Christian Thalmann — SIL Open Font License 1.1
+- Montserrat — Julieta Ulanovsky y colaboradores — SIL Open Font License 1.1
+
+Texto de la licencia: https://openfontlicense.org/open-font-license-official-text/

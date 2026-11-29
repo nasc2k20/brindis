@@ -8,6 +8,7 @@ import { DEFAULT_WHATSAPP_MESSAGE, fillTemplate, normalizePhone, parseGuestLines
 import type { AdminGuest, GuestInput, GuestStatus, Role, WeddingEvent } from "@/lib/types";
 import { IconCamera, IconTrash, IconUpload } from "../invitation/icons";
 import { Field, Modal, Spinner, STATUS, StatusChip, Toast, useDaysUntil, useOrigin } from "./ui";
+import { WhatsAppPreview } from "./WhatsAppPreview";
 
 /* ------------------------------------------------------------------ */
 
@@ -78,6 +79,7 @@ export function Dashboard({
   const [removing, setRemoving] = useState<AdminGuest | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
 
   useEffect(() => {
     if (!toast) return;
@@ -101,15 +103,16 @@ export function Dashboard({
   }, [guests, filter, query]);
 
   const linkFor = (g: AdminGuest) => `${origin}/${event.slug}/${g.token}`;
-  const waFor = (g: AdminGuest) => {
-    const text = fillTemplate(event.content.whatsappMessage || DEFAULT_WHATSAPP_MESSAGE, {
+  const messageFor = (g: AdminGuest) =>
+    fillTemplate(event.content.whatsappMessage || DEFAULT_WHATSAPP_MESSAGE, {
       invitado: g.displayName,
       novios: `${event.partner1} y ${event.partner2}`,
-      fecha: weddingDateLabel(event.startsAt),
+      fecha: weddingDateLabel(event.startsAt, event.content.utcOffset),
       link: linkFor(g),
     });
+  const waFor = (g: AdminGuest) => {
     const phone = normalizePhone(g.phone, event.content.phoneCountryCode);
-    return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(messageFor(g))}`;
   };
 
   const copy = async (g: AdminGuest) => {
@@ -181,6 +184,9 @@ export function Dashboard({
             </button>
             <button type="button" className="btn btn-line btn-sm" onClick={() => setImporting(true)}>
               <IconUpload size={14} /> Importar lista
+            </button>
+            <button type="button" className="btn btn-line btn-sm" onClick={() => setPreviewing(true)} disabled={!guests.length}>
+              <WhatsAppIcon size={14} /> Vista previa
             </button>
             <button type="button" className="btn btn-line btn-sm" onClick={exportCsv} disabled={!guests.length}>
               Exportar CSV
@@ -324,6 +330,14 @@ export function Dashboard({
         </p>
       )}
 
+      <WhatsAppPreview
+        open={previewing}
+        onClose={() => setPreviewing(false)}
+        event={event}
+        guests={visible.length ? visible : guests}
+        messageFor={messageFor}
+        linkFor={linkFor}
+      />
       <ImportModal open={importing} onClose={() => setImporting(false)} slug={event.slug} onDone={(n) => setToast(`${n} invitados importados`)} />
       <EditModal guest={editing} onClose={() => setEditing(null)} slug={event.slug} onDone={() => setToast("Cambios guardados")} />
       <DeleteModal guest={removing} onClose={() => setRemoving(null)} slug={event.slug} onDone={(name) => setToast(`${name} eliminado`)} />

@@ -22,6 +22,8 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
+  // Dominio público: WhatsApp necesita la URL absoluta de la imagen de vista previa.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: "Invitaciones de boda",
   description: "Invitaciones digitales personalizadas con confirmación de asistencia y fotos compartidas.",
 };

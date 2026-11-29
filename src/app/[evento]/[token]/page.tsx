@@ -2,13 +2,28 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Invitation } from "@/components/invitation/Invitation";
-import { getInvitation } from "@/lib/data";
+import { findGuest, getInvitation } from "@/lib/data";
+import { invitationMeta } from "@/lib/format";
 
-export const metadata: Metadata = {
-  title: "Estás invitado a nuestra boda",
-  description: "Abre tu invitación personalizada y confirma tu asistencia.",
-  robots: { index: false, follow: false },
-};
+/**
+ * Título y descripción que aparecen en la vista previa de WhatsApp.
+ * WhatsApp está en la lista de bots de Next.js que reciben los metadatos
+ * completos en el <head> (sin streaming). La imagen sale de opengraph-image.tsx.
+ */
+export async function generateMetadata({ params }: PageProps<"/[evento]/[token]">): Promise<Metadata> {
+  const { evento, token } = await params;
+  const found = await findGuest(evento, token);
+  if (!found) return { title: "Invitación no encontrada", robots: { index: false, follow: false } };
+
+  const { couple, title, description } = invitationMeta(found.event, found.guest.displayName);
+  return {
+    title,
+    description,
+    robots: { index: false, follow: false },
+    openGraph: { type: "website", title, description, siteName: `Boda de ${couple}`, locale: "es_419" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 export default function InvitationPage({ params }: PageProps<"/[evento]/[token]">) {
   return (
