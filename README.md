@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Invitaciones de boda
 
-## Getting Started
+Invitación digital personalizada por invitado: sobre animado, animaciones al hacer scroll, cuenta regresiva, confirmación de asistencia con pase QR y álbum compartido donde cada invitado sube hasta 10 fotos.
 
-First, run the development server:
+**Stack (todo con plan gratuito que permite uso comercial):** Next.js 16 · Tailwind CSS 4 · Motion (animaciones) · Supabase (base de datos y fotos) · hosting previsto en Cloudflare Workers.
 
-```bash
+## Probar en local (modo demo, sin base de datos)
+
+```powershell
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre http://localhost:3000/demo/familia-perez (otros: `/demo/maria-lopez`, `/demo/jose-y-sofia`).
+En modo demo nada se guarda: la confirmación funciona y las fotos se optimizan de verdad, pero solo se ven en tu navegador.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Conectar Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Crea un proyecto gratuito en https://supabase.com.
+2. En **SQL Editor** pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql). Crea las tablas, el bucket `fotos` y una boda de ejemplo.
+3. Copia `.env.example` como `.env.local` y llena las 3 claves (**Project Settings → API**).
+4. Reinicia `npm run dev` y abre http://localhost:3000/ana-y-carlos/familia-perez.
 
-## Learn More
+## Cómo está armado
 
-To learn more about Next.js, take a look at the following resources:
+| Ruta / archivo | Qué hace |
+|---|---|
+| `/[evento]/[token]` | Invitación de un invitado (ej. `/ana-y-carlos/familia-perez`) |
+| `src/components/invitation/` | Secciones de la invitación y sus animaciones |
+| `src/lib/actions.ts` | Acciones del servidor: confirmar asistencia y subir, registrar o borrar fotos |
+| `src/lib/data.ts` | Lectura de evento, invitado, confirmación y fotos |
+| `supabase/schema.sql` | Esquema multi-evento: `events`, `guests`, `rsvps`, `photos` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Seguridad:** los invitados nunca hablan directo con la base de datos. Cada acción pasa por el servidor, que valida que el token pertenezca a la boda. Las fotos se suben con URLs firmadas de un solo uso, y el límite por invitado se revisa dos veces.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Fotos y plan gratuito:** cada foto se convierte a WebP de máximo 1600 px y ~400 KB en el celular antes de subirse. 200 invitados × 10 fotos ≈ 0.8 GB, dentro de 1 GB de Supabase Free. Para bodas más grandes, baja `max_photos_per_guest` en la tabla `events`.
 
-## Deploy on Vercel
+## Próximas fases
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Panel del organizador: crear boda, registrar o importar invitados y compartir por WhatsApp
+- Vista previa al compartir con el nombre del invitado (imagen Open Graph)
+- Despliegue en Cloudflare y tarea programada para que Supabase no pause el proyecto
+- Check-in con escáner de QR el día del evento
