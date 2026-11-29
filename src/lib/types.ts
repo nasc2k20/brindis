@@ -74,6 +74,15 @@ export type InvitationData = {
 
 /* ---------------- Panel del organizador ---------------- */
 
+export type Role = "admin" | "cliente";
+
+export type SessionUser = { id: string; email: string; name: string; role: Role };
+
+export type ClientAccount = { id: string; email: string; name: string; createdAt: string; events: string[] };
+
+/** Boda vista desde el panel: incluye a qué cliente está asignada. */
+export type AdminEvent = WeddingEvent & { clientId: string | null };
+
 export type AdminGuest = Guest & {
   phone: string | null;
   openedAt: string | null;
@@ -91,6 +100,7 @@ export type EventSummary = {
   passes: number;
   confirmedPeople: number;
   pending: number;
+  clientName: string | null;
 };
 
 /** Lo que el formulario de la boda envía al servidor. */
@@ -103,6 +113,7 @@ export type EventInput = {
   musicUrl: string | null;
   maxPhotosPerGuest: number;
   content: EventContent;
+  clientId: string | null;
 };
 
 export type GuestInput = { displayName: string; passes: number; phone: string | null };

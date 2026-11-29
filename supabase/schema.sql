@@ -6,6 +6,23 @@
 create extension if not exists "pgcrypto";
 
 -- ---------------------------------------------------------------------
+-- Perfiles: rol de cada cuenta del panel
+--   admin   → crea y edita bodas, ve todas, gestiona clientes
+--   cliente → solo ve las bodas asignadas y gestiona sus invitados
+-- Una cuenta sin perfil no tiene acceso al panel.
+-- ---------------------------------------------------------------------
+do $$ begin
+  create type public.panel_role as enum ('admin', 'cliente');
+exception when duplicate_object then null; end $$;
+
+create table if not exists public.profiles (
+  user_id     uuid primary key references auth.users (id) on delete cascade,
+  role        public.panel_role not null default 'cliente',
+  name        text not null default '',
+  created_at  timestamptz not null default now()
+);
+
+-- ---------------------------------------------------------------------
 -- Eventos (una fila por boda / cliente)
 -- ---------------------------------------------------------------------
 create table if not exists public.events (
@@ -20,9 +37,13 @@ create table if not exists public.events (
   content               jsonb not null default '{}'::jsonb,
   music_url             text,
   max_photos_per_guest  int  not null default 10 check (max_photos_per_guest between 0 and 50),
-  owner_id              uuid references auth.users (id) on delete set null,
+  owner_id              uuid references auth.users (id) on delete set null,  -- admin que la creó
+  client_id             uuid references auth.users (id) on delete set null,  -- cliente asignado
   created_at            timestamptz not null default now()
 );
+-- Para proyectos creados con la versión anterior del esquema
+alter table public.events add column if not exists client_id uuid references auth.users (id) on delete set null;
+create index if not exists events_client_idx on public.events (client_id);
 
 -- ---------------------------------------------------------------------
 -- Invitados (cada uno tiene un link único: /<slug>/<token>)
@@ -76,6 +97,7 @@ create index if not exists photos_guest_idx on public.photos (guest_id);
 -- servidor de Next.js (service role), que valida el token del invitado.
 -- El panel del organizador (siguiente fase) agregará políticas por owner_id.
 -- ---------------------------------------------------------------------
+alter table public.profiles enable row level security;
 alter table public.events enable row level security;
 alter table public.guests enable row level security;
 alter table public.rsvps  enable row level security;
@@ -92,6 +114,17 @@ on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,
       allowed_mime_types = excluded.allowed_mime_types;
+
+-- =====================================================================
+-- Tu cuenta de administrador. Primero créala en Authentication → Users,
+-- luego cambia el correo y ejecuta esto (una sola vez):
+--
+--   insert into public.profiles (user_id, role, name)
+--   select id, 'admin', 'Administrador' from auth.users where email = 'TU_CORREO'
+--   on conflict (user_id) do update set role = 'admin';
+--
+-- Las cuentas de clientes se crean desde el panel: /panel/clientes
+-- =====================================================================
 
 -- =====================================================================
 -- Datos de ejemplo (opcional): una boda y un invitado para probar.

@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { saveEvent } from "@/lib/admin-actions";
 import { coupleSlug, DEFAULT_WHATSAPP_MESSAGE, slugify } from "@/lib/format";
-import type { EventContent, EventInput, ProgramIcon, WeddingEvent } from "@/lib/types";
+import type { AdminEvent, ClientAccount, EventContent, EventInput, ProgramIcon } from "@/lib/types";
 import { IconTrash } from "../invitation/icons";
 import { Field, Spinner } from "./ui";
 
@@ -84,7 +85,7 @@ function RemoveBtn({ onClick, label }: { onClick: () => void; label: string }) {
   );
 }
 
-export function EventForm({ event }: { event?: WeddingEvent }) {
+export function EventForm({ event, clients }: { event?: AdminEvent; clients: ClientAccount[] }) {
   const router = useRouter();
   const editing = Boolean(event);
   const initialContent: EventContent = event ? { ...EMPTY_CONTENT, ...event.content } : EMPTY_CONTENT;
@@ -100,6 +101,7 @@ export function EventForm({ event }: { event?: WeddingEvent }) {
   const [maxPhotos, setMaxPhotos] = useState(event?.maxPhotosPerGuest ?? 10);
   const [musicUrl, setMusicUrl] = useState(event?.musicUrl ?? "");
   const [content, setContent] = useState<EventContent>(initialContent);
+  const [clientId, setClientId] = useState(event?.clientId ?? "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -124,6 +126,7 @@ export function EventForm({ event }: { event?: WeddingEvent }) {
       musicUrl: musicUrl || null,
       maxPhotosPerGuest: maxPhotos,
       content,
+      clientId: clientId || null,
     };
     startTransition(async () => {
       const res = await saveEvent(input, event?.id);
@@ -179,6 +182,28 @@ export function EventForm({ event }: { event?: WeddingEvent }) {
           <Field label="Frase (opcional)" htmlFor="quote" hint="Aparece después de la portada y se ilumina palabra por palabra.">
             <input id="quote" className="input" value={content.quote ?? ""} onChange={(e) => set("quote", e.target.value)} placeholder="Dos almas, un solo jardín donde crecer juntos." />
           </Field>
+        </Section>
+
+        <Section title="Cliente" desc="La cuenta que podrá ver esta boda y gestionar sus invitados. No podrá editar el contenido.">
+          <Field label="Asignar a" htmlFor="client">
+            <select id="client" className="input" value={clientId} onChange={(e) => setClientId(e.target.value)}>
+              <option value="">Sin cliente (solo administradores)</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.email}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {clients.length === 0 && (
+            <p className="hint -mt-2">
+              Aún no hay clientes. Créalos en{" "}
+              <Link href="/panel/clientes" className="font-semibold text-moss underline">
+                Clientes
+              </Link>{" "}
+              y vuelve a asignarla.
+            </p>
+          )}
         </Section>
 
         <Section title="Fecha y confirmación">

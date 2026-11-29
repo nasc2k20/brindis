@@ -1,6 +1,6 @@
 /** Utilidades sin dependencias de servidor: se usan en el panel y en las acciones. */
 
-export const RESERVED_SLUGS = ["panel", "api", "nueva", "login", "demo"];
+export const RESERVED_SLUGS = ["panel", "api", "nueva", "login", "demo", "clientes", "sin-acceso"];
 
 export function slugify(text: string, max = 60) {
   return text

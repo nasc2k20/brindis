@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { EventForm } from "@/components/panel/EventForm";
-import { requireUser } from "@/lib/auth";
+import { listClients } from "@/lib/admin-data";
+import { requireAdmin } from "@/lib/auth";
 
 export default function NewEventPage() {
   return (
@@ -18,6 +19,7 @@ export default function NewEventPage() {
 }
 
 async function Guarded() {
-  await requireUser();
-  return <EventForm />;
+  await requireAdmin();
+  const clients = await listClients();
+  return <EventForm clients={clients} />;
 }

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import type { EventSummary } from "@/lib/types";
+import type { EventSummary, Role } from "@/lib/types";
 import { useDaysUntil } from "./ui";
 
 function DaysLeft({ iso }: { iso: string }) {
@@ -14,7 +14,17 @@ function DaysLeft({ iso }: { iso: string }) {
   return <>Ya se celebró</>;
 }
 
-export function EventCards({ events }: { events: EventSummary[] }) {
+export function EventCards({ events, role }: { events: EventSummary[]; role: Role }) {
+  if (!events.length && role === "cliente") {
+    return (
+      <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
+        <p className="font-script text-4xl">Pronto estará lista</p>
+        <p className="max-w-sm text-sm text-ink-soft">
+          Todavía no tienes una boda asignada. En cuanto el organizador la prepare, aparecerá aquí para que registres a tus invitados.
+        </p>
+      </div>
+    );
+  }
   if (!events.length) {
     return (
       <div className="card flex flex-col items-center gap-3 px-6 py-16 text-center">
@@ -79,6 +89,11 @@ export function EventCards({ events }: { events: EventSummary[] }) {
               <p className="hint">
                 {e.confirmedPeople} de {e.passes} pases confirmados
               </p>
+              {role === "admin" && (
+                <p className={`mt-3 text-xs font-semibold ${e.clientName ? "text-moss-dark" : "text-bronze"}`}>
+                  {e.clientName ? `Cliente: ${e.clientName}` : "Sin cliente asignado"}
+                </p>
+              )}
             </Link>
           </motion.div>
         );

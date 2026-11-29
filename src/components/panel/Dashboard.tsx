@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { addGuests, deleteGuest, updateGuest } from "@/lib/admin-actions";
 import { DEFAULT_WHATSAPP_MESSAGE, fillTemplate, normalizePhone, parseGuestLines, weddingDateLabel } from "@/lib/format";
-import type { AdminGuest, GuestInput, GuestStatus, WeddingEvent } from "@/lib/types";
+import type { AdminGuest, GuestInput, GuestStatus, Role, WeddingEvent } from "@/lib/types";
 import { IconCamera, IconTrash, IconUpload } from "../invitation/icons";
 import { Field, Modal, Spinner, STATUS, StatusChip, Toast, useDaysUntil, useOrigin } from "./ui";
 
@@ -56,7 +56,18 @@ const FILTERS: ("todos" | GuestStatus)[] = ["todos", "pendiente", "abierta", "co
 
 /* ------------------------------------------------------------------ */
 
-export function Dashboard({ event, guests, photoCount }: { event: WeddingEvent; guests: AdminGuest[]; photoCount: number }) {
+export function Dashboard({
+  event,
+  guests,
+  photoCount,
+  role,
+}: {
+  event: WeddingEvent;
+  guests: AdminGuest[];
+  photoCount: number;
+  role: Role;
+}) {
+  const admin = role === "admin";
   const origin = useOrigin();
   const days = useDaysUntil(event.startsAt);
   const [query, setQuery] = useState("");
@@ -128,7 +139,7 @@ export function Dashboard({ event, guests, photoCount }: { event: WeddingEvent; 
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <Link href="/panel" className="text-sm text-moss hover:underline">
-            ← Bodas
+            ← {admin ? "Bodas" : "Inicio"}
           </Link>
           <motion.h1 className="mt-1 font-script text-5xl leading-tight sm:text-6xl" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
             {event.partner1} &amp; {event.partner2}
@@ -144,9 +155,11 @@ export function Dashboard({ event, guests, photoCount }: { event: WeddingEvent; 
               Ver invitación
             </a>
           )}
-          <Link href={`/panel/${event.slug}/editar`} className="btn btn-line">
-            Editar boda
-          </Link>
+          {admin && (
+            <Link href={`/panel/${event.slug}/editar`} className="btn btn-line">
+              Editar boda
+            </Link>
+          )}
         </div>
       </div>
 
@@ -186,10 +199,16 @@ export function Dashboard({ event, guests, photoCount }: { event: WeddingEvent; 
         {!event.content.phoneCountryCode && guests.some((g) => g.phone && g.phone.replace(/\D/g, "").length <= 8) && (
           <p className="mt-4 rounded-2xl bg-[#F3E6CC] px-4 py-3 text-[13px] text-ink">
             Algunos teléfonos no tienen código de país, así que WhatsApp no podrá abrir esos chats.{" "}
-            <Link href={`/panel/${event.slug}/editar`} className="font-semibold underline">
-              Configura el código de país
-            </Link>{" "}
-            en “Compartir por WhatsApp”.
+            {admin ? (
+              <>
+                <Link href={`/panel/${event.slug}/editar`} className="font-semibold underline">
+                  Configura el código de país
+                </Link>{" "}
+                en “Compartir por WhatsApp”.
+              </>
+            ) : (
+              "Escríbelos con el código de país (ej. 503 7000 0000) o pide al organizador que lo configure."
+            )}
           </p>
         )}
 

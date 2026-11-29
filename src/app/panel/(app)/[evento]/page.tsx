@@ -27,8 +27,8 @@ export default function EventDashboardPage({ params }: PageProps<"/panel/[evento
 async function Loader({ params }: Pick<PageProps<"/panel/[evento]">, "params">) {
   const { evento } = await params;
   const user = await requireUser();
-  const event = await getMyEvent(evento, user.id);
+  const event = await getMyEvent(evento, user);
   if (!event) notFound();
   const [guests, photos] = await Promise.all([listGuests(event.id), countEventPhotos(event.id)]);
-  return <Dashboard event={event} guests={guests} photoCount={photos} />;
+  return <Dashboard event={event} guests={guests} photoCount={photos} role={user.role} />;
 }

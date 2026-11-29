@@ -21,21 +21,40 @@ En modo demo los datos viven en la memoria del servidor: puedes crear bodas, imp
 1. Crea un proyecto gratuito en https://supabase.com.
 2. En **SQL Editor** pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql). Crea las tablas, el bucket `fotos` y una boda de ejemplo.
 3. Copia `.env.example` como `.env.local` y llena las 3 claves (**Project Settings → API**).
-4. Crea la cuenta del organizador en **Authentication → Users → Add user** (correo y contraseña). No hay registro público: tú das las cuentas.
-5. Para que esa cuenta vea la boda de ejemplo, asígnasela en el SQL Editor:
-   `update events set owner_id = (select id from auth.users where email = 'TU_CORREO') where slug = 'ana-y-carlos';`
-6. Reinicia `npm run dev`, entra a http://localhost:3000/panel y abre la invitación desde ahí.
+4. **Desactiva el registro público:** Authentication → Sign In / Providers → apaga **"Allow new users to sign up"**. La clave pública viaja en la página, así que sin este paso cualquiera podría crearse una cuenta llamando a la API de Supabase.
+5. Crea tu cuenta en **Authentication → Users → Add user** (correo y contraseña, marca "Auto Confirm User").
+6. Hazte administrador en el SQL Editor (cambia el correo):
+   ```sql
+   insert into public.profiles (user_id, role, name)
+   select id, 'admin', 'Administrador' from auth.users where email = 'TU_CORREO'
+   on conflict (user_id) do update set role = 'admin';
+   ```
+7. Reinicia `npm run dev` y entra a http://localhost:3000/panel. Las cuentas de tus clientes las creas desde **Clientes** en el panel.
+
+## Roles
+
+| | Administrador (tú) | Cliente (los novios) |
+|---|---|---|
+| Ver bodas | Todas | Solo las que le asignes |
+| Crear y editar bodas (contenido, fecha, lugares…) | Sí | No |
+| Asignar una boda a un cliente | Sí | No |
+| Crear cuentas de clientes y generar contraseñas nuevas | Sí, en `/panel/clientes` | No |
+| Agregar, importar, editar y eliminar invitados | Sí | Sí, en sus bodas |
+| Enviar por WhatsApp, copiar enlaces y exportar CSV | Sí | Sí, en sus bodas |
+
+Una cuenta sin fila en `profiles` puede iniciar sesión, pero ve un aviso de "sin acceso". En modo demo, el selector **Admin / Cliente** del encabezado permite probar ambas vistas.
 
 ## Panel del organizador
 
 | Ruta | Qué hace |
 |---|---|
-| `/panel` | Tus bodas, con invitaciones, confirmados y pendientes |
-| `/panel/nueva` | Crear boda: novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
+| `/panel` | Bodas (admin: todas, con su cliente; cliente: las suyas) |
+| `/panel/nueva` | Crear boda (admin): cliente asignado, novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
 | `/panel/<boda>` | Tablero: estadísticas y lista de invitados con filtros, búsqueda, agregar, importar desde Excel/CSV, exportar CSV, copiar enlace y enviar por WhatsApp |
-| `/panel/<boda>/editar` | Editar todo el contenido de la boda |
+| `/panel/<boda>/editar` | Editar todo el contenido de la boda (admin) |
+| `/panel/clientes` | Crear cuentas de clientes, generar contraseñas nuevas y eliminar cuentas (admin) |
 
-Cada boda pertenece a una cuenta (`events.owner_id`); el servidor verifica la sesión y la propiedad en cada página y acción.
+El servidor verifica la sesión y el rol en cada página y en cada acción, no solo en la interfaz.
 
 ## Cómo está armado
 

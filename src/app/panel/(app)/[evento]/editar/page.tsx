@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { EventForm } from "@/components/panel/EventForm";
-import { getMyEvent } from "@/lib/admin-data";
-import { requireUser } from "@/lib/auth";
+import { getMyEvent, listClients } from "@/lib/admin-data";
+import { requireAdmin } from "@/lib/auth";
 
 export default function EditEventPage({ params }: PageProps<"/panel/[evento]/editar">) {
   return (
@@ -15,8 +15,8 @@ export default function EditEventPage({ params }: PageProps<"/panel/[evento]/edi
 
 async function Editor({ params }: Pick<PageProps<"/panel/[evento]/editar">, "params">) {
   const { evento } = await params;
-  const user = await requireUser();
-  const event = await getMyEvent(evento, user.id);
+  const user = await requireAdmin();
+  const [event, clients] = await Promise.all([getMyEvent(evento, user), listClients()]);
   if (!event) notFound();
   return (
     <>
@@ -24,7 +24,7 @@ async function Editor({ params }: Pick<PageProps<"/panel/[evento]/editar">, "par
         ← {event.partner1} &amp; {event.partner2}
       </Link>
       <h1 className="mt-2 mb-8 font-serif text-4xl font-semibold">Editar boda</h1>
-      <EventForm event={event} />
+      <EventForm event={event} clients={clients} />
     </>
   );
 }
