@@ -2,6 +2,7 @@
 
 import { nanoid } from "nanoid";
 import { findGuest, listEventPhotos } from "./data";
+import { demoState } from "./demo-store";
 import { hasSupabase, PHOTO_BUCKET, publicPhotoUrl, supabaseAdmin } from "./supabase/server";
 import type { ActionResult, Photo, Rsvp } from "./types";
 
@@ -11,9 +12,13 @@ const NOT_FOUND = { ok: false, error: "Invitación no encontrada" } as const;
 
 /** Marca la invitación como abierta la primera vez (para el panel del organizador). */
 export async function markOpened({ slug, token }: GuestRef): Promise<void> {
-  if (!hasSupabase()) return;
   const found = await findGuest(slug, token);
   if (!found || found.guest.status !== "pendiente") return;
+  if (!hasSupabase()) {
+    const g = demoState().guests.find((x) => x.id === found.guest.id);
+    if (g) Object.assign(g, { status: "abierta", openedAt: new Date().toISOString() });
+    return;
+  }
   await supabaseAdmin()
     .from("guests")
     .update({ status: "abierta", opened_at: new Date().toISOString() })
@@ -34,7 +39,13 @@ export async function submitRsvp(
   const message = (input.message ?? "").trim().slice(0, 1000) || null;
   const rsvp: Rsvp = { attending: Boolean(input.attending), attendees, message };
 
-  if (!hasSupabase()) return { ok: true, data: rsvp };
+  if (!hasSupabase()) {
+    const s = demoState();
+    s.rsvps[found.guest.id] = rsvp;
+    const g = s.guests.find((x) => x.id === found.guest.id);
+    if (g) g.status = rsvp.attending ? "confirmada" : "declinada";
+    return { ok: true, data: rsvp };
+  }
 
   const db = supabaseAdmin();
   const { error } = await db

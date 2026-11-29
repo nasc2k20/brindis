@@ -12,8 +12,8 @@ export default function Home() {
         <Link href="/demo/familia-perez" className="btn btn-solid">
           Ver invitación de ejemplo
         </Link>
-        <Link href="/demo/maria-lopez" className="btn btn-line">
-          Ejemplo con 1 pase
+        <Link href="/panel" className="btn btn-line">
+          Panel del organizador
         </Link>
       </div>
     </main>

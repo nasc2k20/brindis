@@ -1,9 +1,9 @@
 import "server-only";
-import { demoEvent, demoGuests } from "./demo";
+import { demoState } from "./demo-store";
 import { hasSupabase, publicPhotoUrl, supabaseAdmin } from "./supabase/server";
 import type { EventContent, Guest, InvitationData, Photo, Rsvp, WeddingEvent } from "./types";
 
-type EventRow = {
+export type EventRow = {
   id: string;
   slug: string;
   partner1: string;
@@ -16,7 +16,7 @@ type EventRow = {
   max_photos_per_guest: number;
 };
 
-type GuestRow = {
+export type GuestRow = {
   id: string;
   event_id: string;
   token: string;
@@ -43,6 +43,9 @@ export function mapEvent(row: EventRow): WeddingEvent {
       places: c.places ?? [],
       dressCode: c.dressCode ?? { title: "", note: "", palette: [] },
       gifts: c.gifts ?? { note: "", links: [] },
+      whatsappMessage: c.whatsappMessage ?? "",
+      phoneCountryCode: c.phoneCountryCode ?? "",
+      utcOffset: c.utcOffset ?? "-06:00",
     },
   };
 }
@@ -60,8 +63,12 @@ export function mapGuest(row: GuestRow): Guest {
 /** Busca evento + invitado validando que el token pertenezca a ese evento. */
 export async function findGuest(slug: string, token: string) {
   if (!hasSupabase()) {
-    const guest = slug === demoEvent.slug ? demoGuests.find((g) => g.token === token) : undefined;
-    return guest ? { event: demoEvent, guest } : null;
+    const s = demoState();
+    const event = s.events.find((e) => e.slug === slug);
+    const g = event && s.guests.find((x) => x.eventId === event.id && x.token === token);
+    if (!event || !g) return null;
+    const guest: Guest = { id: g.id, token: g.token, displayName: g.displayName, passes: g.passes, status: g.status };
+    return { event: event as WeddingEvent, guest };
   }
   const db = supabaseAdmin();
   const { data: ev } = await db.from("events").select("*").eq("slug", slug).maybeSingle<EventRow>();
@@ -101,7 +108,9 @@ export async function listEventPhotos(eventId: string): Promise<Photo[]> {
 export async function getInvitation(slug: string, token: string): Promise<InvitationData | null> {
   const found = await findGuest(slug, token);
   if (!found) return null;
-  if (!hasSupabase()) return { ...found, rsvp: null, photos: [], demo: true };
+  if (!hasSupabase()) {
+    return { ...found, rsvp: demoState().rsvps[found.guest.id] ?? null, photos: [], demo: true };
+  }
 
   const db = supabaseAdmin();
   const [{ data: r }, photos] = await Promise.all([

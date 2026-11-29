@@ -19,6 +19,12 @@ export type EventContent = {
   places: Place[];
   dressCode: { title: string; note: string; palette: string[] };
   gifts: { note: string; links: GiftLink[] };
+  /** Plantilla del mensaje de WhatsApp. Variables: {invitado} {link} {novios} {fecha} */
+  whatsappMessage?: string;
+  /** Código de país que se antepone a teléfonos locales (ej. "503") */
+  phoneCountryCode?: string;
+  /** Zona horaria del lugar de la boda como desfase UTC, ej. "-06:00" */
+  utcOffset?: string;
 };
 
 export type WeddingEvent = {
@@ -65,5 +71,40 @@ export type InvitationData = {
   /** true cuando no hay Supabase configurado: nada se guarda */
   demo: boolean;
 };
+
+/* ---------------- Panel del organizador ---------------- */
+
+export type AdminGuest = Guest & {
+  phone: string | null;
+  openedAt: string | null;
+  createdAt: string;
+  rsvp: Rsvp | null;
+};
+
+export type EventSummary = {
+  id: string;
+  slug: string;
+  partner1: string;
+  partner2: string;
+  startsAt: string;
+  guests: number;
+  passes: number;
+  confirmedPeople: number;
+  pending: number;
+};
+
+/** Lo que el formulario de la boda envía al servidor. */
+export type EventInput = {
+  partner1: string;
+  partner2: string;
+  slug: string;
+  startsAt: string;
+  rsvpDeadline: string | null;
+  musicUrl: string | null;
+  maxPhotosPerGuest: number;
+  content: EventContent;
+};
+
+export type GuestInput = { displayName: string; passes: number; phone: string | null };
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string };

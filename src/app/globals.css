@@ -92,6 +92,52 @@ body {
   outline-offset: 3px;
 }
 
+/* ---------- Panel del organizador ---------- */
+.input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5c0;
+  background: var(--color-paper);
+  padding: 0.55rem 0.85rem;
+  font-size: 14px;
+  color: var(--color-ink);
+  transition: border-color 0.15s;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-moss);
+  box-shadow: 0 0 0 3px rgba(94, 115, 81, 0.15);
+}
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.hint {
+  margin-top: 0.3rem;
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}
+.card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+}
+.btn-ghost {
+  color: var(--color-ink);
+}
+.btn-ghost:hover {
+  background: var(--color-sage-soft);
+}
+.btn-sm {
+  min-height: 36px;
+  padding: 0 0.85rem;
+  font-size: 12px;
+}
+
 /* Papel con textura sutil para tarjetas */
 .paper {
   background-color: var(--color-paper);

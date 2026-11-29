@@ -11,15 +11,31 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:3000/demo/familia-perez (otros: `/demo/maria-lopez`, `/demo/jose-y-sofia`).
-En modo demo nada se guarda: la confirmación funciona y las fotos se optimizan de verdad, pero solo se ven en tu navegador.
+- Invitación: http://localhost:3000/demo/familia-perez (otros: `/demo/maria-lopez`, `/demo/jose-y-sofia`)
+- Panel del organizador: http://localhost:3000/panel (en modo demo no pide contraseña)
+
+En modo demo los datos viven en la memoria del servidor: puedes crear bodas, importar invitados y ver en el panel las confirmaciones que hagas desde la invitación, pero todo se pierde al reiniciar `npm run dev`. Las fotos se optimizan de verdad, pero solo se ven en tu navegador.
 
 ## Conectar Supabase
 
 1. Crea un proyecto gratuito en https://supabase.com.
 2. En **SQL Editor** pega y ejecuta [`supabase/schema.sql`](supabase/schema.sql). Crea las tablas, el bucket `fotos` y una boda de ejemplo.
 3. Copia `.env.example` como `.env.local` y llena las 3 claves (**Project Settings → API**).
-4. Reinicia `npm run dev` y abre http://localhost:3000/ana-y-carlos/familia-perez.
+4. Crea la cuenta del organizador en **Authentication → Users → Add user** (correo y contraseña). No hay registro público: tú das las cuentas.
+5. Para que esa cuenta vea la boda de ejemplo, asígnasela en el SQL Editor:
+   `update events set owner_id = (select id from auth.users where email = 'TU_CORREO') where slug = 'ana-y-carlos';`
+6. Reinicia `npm run dev`, entra a http://localhost:3000/panel y abre la invitación desde ahí.
+
+## Panel del organizador
+
+| Ruta | Qué hace |
+|---|---|
+| `/panel` | Tus bodas, con invitaciones, confirmados y pendientes |
+| `/panel/nueva` | Crear boda: novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
+| `/panel/<boda>` | Tablero: estadísticas y lista de invitados con filtros, búsqueda, agregar, importar desde Excel/CSV, exportar CSV, copiar enlace y enviar por WhatsApp |
+| `/panel/<boda>/editar` | Editar todo el contenido de la boda |
+
+Cada boda pertenece a una cuenta (`events.owner_id`); el servidor verifica la sesión y la propiedad en cada página y acción.
 
 ## Cómo está armado
 
@@ -37,7 +53,6 @@ En modo demo nada se guarda: la confirmación funciona y las fotos se optimizan 
 
 ## Próximas fases
 
-- Panel del organizador: crear boda, registrar o importar invitados y compartir por WhatsApp
 - Vista previa al compartir con el nombre del invitado (imagen Open Graph)
 - Despliegue en Cloudflare y tarea programada para que Supabase no pause el proyecto
 - Check-in con escáner de QR el día del evento
