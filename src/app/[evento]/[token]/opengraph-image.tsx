@@ -1,8 +1,7 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { findGuest } from "@/lib/data";
 import { weddingDateParts } from "@/lib/format";
+import { OG_FONTS_BASE64 } from "@/lib/og-fonts";
 
 /**
  * Imagen que WhatsApp (y Facebook, Telegram, iMessage…) muestran al compartir
@@ -13,14 +12,13 @@ export const alt = "Invitación de boda personalizada";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Las fuentes no dependen de la petición: se leen una vez al cargar el módulo.
-const font = (file: string) => readFile(join(process.cwd(), "assets/fonts", file));
-const [script, serif, serifItalic, sans] = await Promise.all([
-  font("great-vibes-latin-400-normal.woff"),
-  font("cormorant-garamond-latin-500-normal.woff"),
-  font("cormorant-garamond-latin-400-italic.woff"),
-  font("montserrat-latin-600-normal.woff"),
-]);
+// Las fuentes van embebidas en el bundle (Cloudflare Workers no tiene sistema de
+// archivos). Se decodifican una vez al cargar el módulo.
+const font = (b64: string) => Buffer.from(b64, "base64");
+const script = font(OG_FONTS_BASE64.script);
+const serif = font(OG_FONTS_BASE64.serif);
+const serifItalic = font(OG_FONTS_BASE64.serifItalic);
+const sans = font(OG_FONTS_BASE64.sans);
 
 const C = { cream: "#F7F3EC", paper: "#FFFDF8", sage: "#9CAF88", moss: "#5E7351", ink: "#3E4A3A", bronze: "#7A5C2E", gold: "#C9A96E", blush: "#E8C7B8" };
 

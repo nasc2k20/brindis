@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents queda desactivado: OpenNext para Cloudflare aún no lo soporta
+  // y el Worker se cuelga sin responder (error 1101).
   turbopack: {
     rules: {
       "*.css": {
