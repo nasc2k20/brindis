@@ -5,5 +5,10 @@
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "invitacion-evento" }]
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "invitacion-evento" }],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://invitacion-evento.nahum-sanchez.workers.dev",
+    "NEXT_PUBLIC_SUPABASE_URL": "https://vingpfvdaluiohyjaivl.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_rcC8tEO9r9XzP568q6mORQ_hXHvbvZS"
+  }
 }
