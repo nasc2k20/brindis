@@ -36,7 +36,10 @@ En modo demo los datos viven en la memoria del servidor: puedes crear bodas, imp
 | | Administrador (tú) | Cliente (los novios) |
 |---|---|---|
 | Ver bodas | Todas | Solo las que le asignes |
-| Crear y editar bodas (contenido, fecha, lugares…) | Sí | No |
+| Crear bodas | Sí | No |
+| Editar el contenido (novios, fecha, lugares, programa, regalos…) | Sí, se publica al guardar | Sí, pero se envía a aprobación del admin |
+| Cambiar enlace, cliente asignado y fotos por invitado | Sí | No |
+| Aprobar o rechazar solicitudes de cambio | Sí, en `/panel/<boda>/solicitud` | No |
 | Asignar una boda a un cliente | Sí | No |
 | Crear cuentas de clientes y generar contraseñas nuevas | Sí, en `/panel/clientes` | No |
 | Agregar, importar, editar y eliminar invitados | Sí | Sí, en sus bodas |
@@ -51,7 +54,8 @@ Una cuenta sin fila en `profiles` puede iniciar sesión, pero ve un aviso de "si
 | `/panel` | Bodas (admin: todas, con su cliente; cliente: las suyas) |
 | `/panel/nueva` | Crear boda (admin): cliente asignado, novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
 | `/panel/<boda>` | Tablero: estadísticas y lista de invitados con filtros, búsqueda, agregar, importar desde Excel/CSV, exportar CSV, copiar enlace y enviar por WhatsApp |
-| `/panel/<boda>/editar` | Editar todo el contenido de la boda (admin) |
+| `/panel/<boda>/editar` | Admin: editar todo el contenido de la boda. Cliente: proponer cambios que el admin debe aprobar |
+| `/panel/<boda>/solicitud` | Revisar la solicitud de cambios del cliente, dato por dato, y aprobarla o rechazarla con un motivo (admin) |
 | `/panel/clientes` | Crear cuentas de clientes, generar contraseñas nuevas y eliminar cuentas (admin) |
 
 El servidor verifica la sesión y el rol en cada página y en cada acción, no solo en la interfaz.
@@ -84,3 +88,15 @@ Cada enlace muestra al compartirse una tarjeta con imagen personalizada (nombre 
 
 - Despliegue en Cloudflare y tarea programada para que Supabase no pause el proyecto (verificar ahí la lectura de `assets/fonts` de la imagen de vista previa)
 - Check-in con escáner de QR el día del evento
+
+## Licencia
+
+Copyright (c) 2026 Nahum Sánchez. Publicado bajo la [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- **Permitido:** ver, estudiar, modificar y usar el código para fines personales, educativos o sin fines de lucro.
+- **Obligatorio:** mantener el crédito al autor (la línea `Required Notice` del archivo [LICENSE](LICENSE)) en cualquier copia o proyecto derivado.
+- **No permitido:** venderlo, ofrecerlo como servicio de pago o usarlo con fines comerciales sin permiso del autor.
+
+Para uso comercial, contacta al autor.
+
+Este resumen es solo orientativo; lo que vale legalmente es el texto completo del archivo [LICENSE](LICENSE).
