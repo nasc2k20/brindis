@@ -91,7 +91,7 @@ Cada enlace muestra al compartirse una tarjeta con imagen personalizada (nombre 
 
 ## Licencia
 
-Copyright (c) 2026 Nahum Sánchez. Publicado bajo la [PolyForm Noncommercial License 1.0.0](LICENSE).
+Copyright (c) 2026 Nahum Sánchez. Publicado bajo una [licencia de uso no comercial](LICENSE), traducción al español de la PolyForm Noncommercial License 1.0.0.
 
 - **Permitido:** ver, estudiar, modificar y usar el código para fines personales, educativos o sin fines de lucro.
 - **Obligatorio:** mantener el crédito al autor (la línea `Required Notice` del archivo [LICENSE](LICENSE)) en cualquier copia o proyecto derivado.
