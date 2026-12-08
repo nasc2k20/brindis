@@ -33,42 +33,40 @@ En modo demo los datos viven en la memoria del servidor: puedes crear bodas, imp
 
 ## Roles
 
-| | Administrador (tú) | Cliente (los novios) |
-|---|---|---|
-| Ver bodas | Todas | Solo las que le asignes |
-| Crear bodas | Sí | No |
-| Editar el contenido (novios, fecha, lugares, programa, regalos…) | Sí, se publica al guardar | Sí, pero se envía a aprobación del admin |
-| Cambiar enlace, cliente asignado y fotos por invitado | Sí | No |
-| Aprobar o rechazar solicitudes de cambio | Sí, en `/panel/<boda>/solicitud` | No |
-| Asignar una boda a un cliente | Sí | No |
-| Crear cuentas de clientes y generar contraseñas nuevas | Sí, en `/panel/clientes` | No |
-| Agregar, importar, editar y eliminar invitados | Sí | Sí, en sus bodas |
-| Enviar por WhatsApp, copiar enlaces y exportar CSV | Sí | Sí, en sus bodas |
+|                                                                  | Administrador (tú)       | Cliente (los novios)    |
+| ---------------------------------------------------------------- | ------------------------ | ----------------------- |
+| Ver bodas                                                        | Todas                    | Solo las que le asignes |
+| Crear bodas                                                      | Sí                       | No                      |
+| Editar el contenido (novios, fecha, lugares, programa, regalos…) | Sí                       | No                      |
+| Cambiar enlace, cliente asignado y fotos por invitado            | Sí                       | No                      |
+| Asignar una boda a un cliente                                    | Sí                       | No                      |
+| Crear cuentas de clientes y generar contraseñas nuevas           | Sí, en `/panel/clientes` | No                      |
+| Agregar, importar, editar y eliminar invitados                   | Sí                       | Sí, en sus bodas        |
+| Enviar por WhatsApp, copiar enlaces y exportar CSV               | Sí                       | Sí, en sus bodas        |
 
 Una cuenta sin fila en `profiles` puede iniciar sesión, pero ve un aviso de "sin acceso". En modo demo, el selector **Admin / Cliente** del encabezado permite probar ambas vistas.
 
 ## Panel del organizador
 
-| Ruta | Qué hace |
-|---|---|
-| `/panel` | Bodas (admin: todas, con su cliente; cliente: las suyas) |
-| `/panel/nueva` | Crear boda (admin): cliente asignado, novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
-| `/panel/<boda>` | Tablero: estadísticas y lista de invitados con filtros, búsqueda, agregar, importar desde Excel/CSV, exportar CSV, copiar enlace y enviar por WhatsApp |
-| `/panel/<boda>/editar` | Admin: editar todo el contenido de la boda. Cliente: proponer cambios que el admin debe aprobar |
-| `/panel/<boda>/solicitud` | Revisar la solicitud de cambios del cliente, dato por dato, y aprobarla o rechazarla con un motivo (admin) |
-| `/panel/clientes` | Crear cuentas de clientes, generar contraseñas nuevas y eliminar cuentas (admin) |
+| Ruta                   | Qué hace                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/panel`               | Bodas (admin: todas, con su cliente; cliente: las suyas)                                                                                                |
+| `/panel/nueva`         | Crear boda (admin): cliente asignado, novios, enlace, fecha y zona horaria, programa, lugares, vestimenta, regalos, mensaje de WhatsApp, fotos y música |
+| `/panel/<boda>`        | Tablero: estadísticas y lista de invitados con filtros, búsqueda, agregar, importar desde Excel/CSV, exportar CSV, copiar enlace y enviar por WhatsApp  |
+| `/panel/<boda>/editar` | Editar todo el contenido de la boda (admin)                                                                                                             |
+| `/panel/clientes`      | Crear cuentas de clientes, generar contraseñas nuevas y eliminar cuentas (admin)                                                                        |
 
 El servidor verifica la sesión y el rol en cada página y en cada acción, no solo en la interfaz.
 
 ## Cómo está armado
 
-| Ruta / archivo | Qué hace |
-|---|---|
-| `/[evento]/[token]` | Invitación de un invitado (ej. `/ana-y-carlos/familia-perez`) |
-| `src/components/invitation/` | Secciones de la invitación y sus animaciones |
-| `src/lib/actions.ts` | Acciones del servidor: confirmar asistencia y subir, registrar o borrar fotos |
-| `src/lib/data.ts` | Lectura de evento, invitado, confirmación y fotos |
-| `supabase/schema.sql` | Esquema multi-evento: `events`, `guests`, `rsvps`, `photos` |
+| Ruta / archivo               | Qué hace                                                                      |
+| ---------------------------- | ----------------------------------------------------------------------------- |
+| `/[evento]/[token]`          | Invitación de un invitado (ej. `/ana-y-carlos/familia-perez`)                 |
+| `src/components/invitation/` | Secciones de la invitación y sus animaciones                                  |
+| `src/lib/actions.ts`         | Acciones del servidor: confirmar asistencia y subir, registrar o borrar fotos |
+| `src/lib/data.ts`            | Lectura de evento, invitado, confirmación y fotos                             |
+| `supabase/schema.sql`        | Esquema multi-evento: `events`, `guests`, `rsvps`, `photos`                   |
 
 **Seguridad:** los invitados nunca hablan directo con la base de datos. Cada acción pasa por el servidor, que valida que el token pertenezca a la boda. Las fotos se suben con URLs firmadas de un solo uso, y el límite por invitado se revisa dos veces.
 
